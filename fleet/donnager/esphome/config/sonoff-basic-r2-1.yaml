@@ -1,0 +1,46 @@
+esphome:
+  name: sonoff-basic-r2-1
+  friendly_name: Sonoff Basic R2 1
+  min_version: 2026.4.0
+  name_add_mac_suffix: false
+
+esp8266:
+  board: esp01_1m
+
+packages:
+  network: !include common/network.yaml
+  telemetry: !include common/telemetry.yaml
+
+# Physical relay
+output:
+  - platform: gpio
+    pin: GPIO12
+    id: relay
+
+# Home Assistant light entity
+light:
+  - platform: binary
+    name: None
+    id: salt_lamp
+    output: relay
+    restore_mode: ALWAYS_OFF
+
+# Physical button
+binary_sensor:
+  - platform: gpio
+    pin:
+      number: GPIO0
+      mode: INPUT_PULLUP
+      inverted: true
+    name: "Button"
+    internal: true
+    filters:
+      - delayed_on: 20ms
+    on_press:
+      - light.toggle: salt_lamp
+
+# Network and device status LED
+status_led:
+  pin:
+    number: GPIO13
+    inverted: true
